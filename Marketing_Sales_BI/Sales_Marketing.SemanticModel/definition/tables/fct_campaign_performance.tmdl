@@ -1,0 +1,227 @@
+table fct_campaign_performance
+	lineageTag: 97a72b70-5a27-40fc-a573-12e44151dba3
+
+	measure 'Marketing Budget' = SUM ( fct_campaign_performance[budget] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Marketing Measures
+		lineageTag: 70fb57f2-8c34-4f97-b862-9394e1664c3d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Total Conversions' = SUM ( fct_campaign_performance[conversions] )
+		formatString: #,0
+		displayFolder: Marketing Measures
+		lineageTag: 2a179053-75c7-4b18-87e6-33e927f67886
+
+	measure 'Campaign Revenue' =
+			CALCULATE (
+			    SUMX ( fct_campaign_performance, fct_campaign_performance[budget] * ( 1 + fct_campaign_performance[roi] / 100 ) ),
+			    NOT ISBLANK ( fct_campaign_performance[roi] )
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Marketing Measures
+		lineageTag: e7657b1e-d1ee-420f-8f15-3b4475c417c5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Weighted ROI' =
+			VAR budget = CALCULATE ( [Marketing Budget], NOT ISBLANK ( fct_campaign_performance[roi] ) )
+			RETURN DIVIDE ( [Campaign Revenue] - budget, budget )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Marketing Measures
+		lineageTag: 18bf646e-7a54-4819-97d0-7e31c7c46b94
+
+	measure 'Best Value Revenue' =
+			VAR avg_budget = CALCULATE ( AVERAGEX ( VALUES ( dim_campaign[campaign_name] ), [Marketing Budget] ), ALL ( dim_campaign ) )
+			VAR avg_revenue = CALCULATE ( AVERAGEX ( VALUES ( dim_campaign[campaign_name] ), [Campaign Revenue] ), ALL ( dim_campaign ) )
+			RETURN IF ( [Marketing Budget] < avg_budget && [Campaign Revenue] > avg_revenue, [Campaign Revenue] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Marketing Measures
+		lineageTag: 84f4f98b-0ec5-4110-8022-bb84427d4d12
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Big Campaign Budget' =
+			VAR avg_budget = CALCULATE ( AVERAGEX ( VALUES ( dim_campaign[campaign_name] ), [Marketing Budget] ), ALL ( dim_campaign ) )
+			RETURN IF ( [Marketing Budget] >= avg_budget, [Marketing Budget] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Marketing Measures
+		lineageTag: f77ecf68-1f69-442c-babd-9198ed50bb99
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Campaign ROI' = DIVIDE ( AVERAGE ( fct_campaign_performance[roi] ), 100 )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Marketing Measures
+		lineageTag: 3ea21793-e60e-40d8-bdc5-a77f1abbfb46
+
+	measure 'ROI Arrow' = IF ( NOT ISBLANK ( [Campaign ROI] ), IF ( [Campaign ROI] >= 0, "ColoredArrowUp", "ColoredArrowDown" ) )
+		displayFolder: Marketing Measures
+		lineageTag: 6e0f0c93-028d-4b11-b237-dfcfbb0ca1d2
+
+	measure 'Total Clicks' = SUM ( fct_campaign_performance[clicks] )
+		formatString: #,0
+		displayFolder: Marketing Measures
+		lineageTag: 32ff294c-d3e3-4fc7-8c60-67f01ab5dd08
+
+	measure 'Conversion Rate' = DIVIDE ( [Total Conversions], [Total Clicks] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Marketing Measures
+		lineageTag: 39180467-55dd-422f-be74-b550bc877872
+
+	measure 'Marketing Budget vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Marketing Budget]
+			VAR previous_value = CALCULATE ( [Marketing Budget], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: e13128b5-a75d-4276-b45a-135062edb2ab
+
+	measure 'Total Conversions vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Total Conversions]
+			VAR previous_value = CALCULATE ( [Total Conversions], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 91b03520-7866-447b-9c11-044cbe155519
+
+	measure 'Conversion Rate vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Conversion Rate]
+			VAR previous_value = CALCULATE ( [Conversion Rate], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 2872900f-629d-4bf3-9f27-7b0c2883326c
+
+	measure 'Weighted ROI vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Weighted ROI]
+			VAR previous_value = CALCULATE ( [Weighted ROI], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: f8c428a5-d04b-4400-89ad-55597162c93b
+
+	column campaign_id
+		dataType: string
+		lineageTag: a402127d-8a99-44d9-bed6-d6aaa2f7075d
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_sk
+		dataType: string
+		isHidden
+		lineageTag: 9e4d9da7-1b0c-45de-8ce5-0ca07f3c43cb
+		summarizeBy: none
+		sourceColumn: campaign_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date_sk
+		dataType: string
+		isHidden
+		lineageTag: 98195f7c-dcc4-43c5-87bf-b85705e23a1c
+		summarizeBy: none
+		sourceColumn: start_date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date_sk
+		dataType: string
+		isHidden
+		lineageTag: b3e169f2-8a24-49fb-819a-c7175b5d6836
+		summarizeBy: none
+		sourceColumn: end_date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 97bec099-07aa-481d-a18d-9a1e03f7112a
+		summarizeBy: sum
+		sourceColumn: budget
+
+		annotation SummarizationSetBy = Automatic
+
+	column impressions
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5a53653e-5169-4b1c-90d0-f178fb318caf
+		summarizeBy: sum
+		sourceColumn: impressions
+
+		annotation SummarizationSetBy = Automatic
+
+	column clicks
+		dataType: int64
+		formatString: #,0
+		lineageTag: a37c150b-c4f1-4c43-b993-52f15ba56ce3
+		summarizeBy: sum
+		sourceColumn: clicks
+
+		annotation SummarizationSetBy = Automatic
+
+	column conversions
+		dataType: int64
+		formatString: #,0
+		lineageTag: be47263d-eef4-4c9e-8011-39aa27bf8f5f
+		summarizeBy: sum
+		sourceColumn: conversions
+
+		annotation SummarizationSetBy = Automatic
+
+	column conversion_rate
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 40dd187b-019d-47ff-a47e-60aa4a308887
+		summarizeBy: none
+		sourceColumn: conversion_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column roi
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7931df4f-b3aa-43c0-8a8a-4b2f0574075b
+		summarizeBy: none
+		sourceColumn: roi
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_campaign_performance = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("10.211.55.2:5435", "sales_marketing_dwh"),
+				    Data = Source{[Schema="marketing", Item="fct_campaign_performance"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

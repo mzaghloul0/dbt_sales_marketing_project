@@ -1,0 +1,199 @@
+table fct_reviews
+	lineageTag: 3872ca5f-acfa-4ecd-9812-424a8c2e7ff3
+
+	measure 'Product Reviews' = COUNTROWS ( fct_reviews )
+		formatString: #,0
+		displayFolder: Reviews Measures
+		lineageTag: bcece9e2-758e-46c6-b0d5-3b2671b6fd55
+
+	measure 'Average Rating' = AVERAGE ( fct_reviews[rating] )
+		formatString: #,0.00
+		displayFolder: Reviews Measures
+		lineageTag: 16256e8f-2299-42da-a6e7-1cdcc08c4135
+
+	measure 'Positive Review Rate' = DIVIDE ( CALCULATE ( [Product Reviews], fct_reviews[rating] >= 4 ), COUNT ( fct_reviews[rating] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Reviews Measures
+		lineageTag: 8b5b6cf5-2b7a-46ca-b4ec-ac68b142f43c
+
+	measure 'Product Rating' = IF ( [Product Reviews] >= 3, [Average Rating] )
+		formatString: #,0.00
+		displayFolder: Reviews Measures
+		lineageTag: 98a76656-726a-4ab6-8135-12564a07c6cd
+
+	measure 'Negative Review Rate' = DIVIDE ( CALCULATE ( COUNT ( fct_reviews[rating] ), fct_reviews[rating] <= 2 ), COUNT ( fct_reviews[rating] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Reviews Measures
+		lineageTag: 958542fb-3544-4498-899f-4de9e9bfc22b
+
+	measure 'Negative Review Rate vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Negative Review Rate]
+			VAR previous_value = CALCULATE ( [Negative Review Rate], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 84d9e41e-df3b-4364-88ea-1b85840c9572
+
+	measure 'Rating Gap' = IF ( NOT ISBLANK ( [Product Rating] ), 5 - [Product Rating] )
+		formatString: #,0.00
+		isHidden
+		displayFolder: Reviews
+		lineageTag: c3e3030f-67c5-4bfc-8e1a-6a506cae4034
+
+	measure 'Product Reviews vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Product Reviews]
+			VAR previous_value = CALCULATE ( [Product Reviews], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 32d5b030-123e-4516-b87c-811c1ee18e7a
+
+	measure 'Average Rating vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Average Rating]
+			VAR previous_value = CALCULATE ( [Average Rating], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: cd29ccf3-278d-4ba6-bcc7-98b0d8658d4c
+
+	measure 'Positive Review Rate vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Positive Review Rate]
+			VAR previous_value = CALCULATE ( [Positive Review Rate], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: c8997d86-1793-4111-b8df-f9a605775f29
+
+	column review_id
+		dataType: string
+		lineageTag: 5f753c3f-5dcf-4b20-b8dc-77050fc2b250
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_date_sk
+		dataType: string
+		isHidden
+		lineageTag: 81ad0ced-1be7-45bc-bd6d-2799ebf098aa
+		summarizeBy: none
+		sourceColumn: review_date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date_sk
+		dataType: string
+		isHidden
+		lineageTag: 34ef64dc-f981-49cd-8148-33b72fc89682
+		summarizeBy: none
+		sourceColumn: purchase_date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_sk
+		dataType: string
+		isHidden
+		lineageTag: 663bbe2d-39d2-4a85-9cfa-67308ea830bc
+		summarizeBy: none
+		sourceColumn: customer_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_location_sk
+		dataType: string
+		isHidden
+		lineageTag: 700e2449-4cbb-462b-9a15-da9549862a42
+		summarizeBy: none
+		sourceColumn: customer_location_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_sk
+		dataType: string
+		isHidden
+		lineageTag: ca927137-d667-4860-9a74-4dd96c369fb9
+		summarizeBy: none
+		sourceColumn: product_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_date
+		dataType: dateTime
+		formatString: dd.MM.yyyy
+		lineageTag: 19e04a2a-608f-46ed-90ec-91389520d2e0
+		summarizeBy: none
+		sourceColumn: review_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_title
+		dataType: string
+		lineageTag: a2672cc3-8ea4-469f-8f19-9f588df2f622
+		summarizeBy: none
+		sourceColumn: review_title
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_text
+		dataType: string
+		lineageTag: 04374276-77ae-4930-b0ed-38a6a29522ef
+		summarizeBy: none
+		sourceColumn: review_text
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c4a40d5-f508-4240-99c9-cb78eed2df6c
+		summarizeBy: none
+		sourceColumn: rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_review
+		dataType: int64
+		formatString: 0
+		lineageTag: cba85c80-3235-4f55-bc19-81409702810b
+		summarizeBy: none
+		sourceColumn: days_to_review
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_reviews = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("10.211.55.2:5435", "sales_marketing_dwh"),
+				    Data = Source{[Schema="sales", Item="fct_reviews"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

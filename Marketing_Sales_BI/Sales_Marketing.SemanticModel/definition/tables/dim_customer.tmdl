@@ -1,0 +1,179 @@
+table dim_customer
+	lineageTag: aa414207-ada7-4ffa-8eb6-7a4cacbd88d7
+
+	measure 'New Customers' =
+			VAR first_day = MIN ( dim_date[date_day] )
+			VAR last_day = MAX ( dim_date[date_day] )
+			RETURN COUNTROWS ( FILTER ( dim_customer, dim_customer[registration_date] >= first_day && dim_customer[registration_date] <= last_day ) )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 6aadf59c-bb82-42f9-8fd6-6dfefb3a1442
+
+	measure 'New Customers vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [New Customers]
+			VAR previous_value = CALCULATE ( [New Customers], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY
+		lineageTag: dc76de5a-2133-4133-b628-7800f73f2ac3
+
+	column customer_sk
+		dataType: string
+		isHidden
+		lineageTag: 852b1e51-47ef-4f56-80f5-f2e88ef7d88e
+		summarizeBy: none
+		sourceColumn: customer_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: 3b220eff-ffa0-462c-a11f-57290df682ee
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		lineageTag: 563d7ec7-c7dc-40bf-b3e8-9fef9c842a67
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: 39aa97d8-1ed1-4d7b-a2a9-cba7b5f7e17b
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_group
+		dataType: string
+		lineageTag: d9961812-936a-497f-91f6-ee1cf4b33d0e
+		summarizeBy: none
+		sourceColumn: age_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: 96d17ce3-3c09-4cd4-b6f5-f9093e5b5aa9
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column email
+		dataType: string
+		lineageTag: 6877a164-efc2-4d62-a333-3b0322f3c8dd
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column phone
+		dataType: string
+		lineageTag: 0c38c10e-bb37-4eb2-840f-713070df970f
+		summarizeBy: none
+		sourceColumn: phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column street_address
+		dataType: string
+		lineageTag: 6dc2ceaf-f875-4313-9b15-184a024c03b6
+		summarizeBy: none
+		sourceColumn: street_address
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: cda386ba-9a20-4e47-b169-be955d98cc44
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 0197cb03-7e18-450f-ac1e-5f0980f46142
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_code
+		dataType: string
+		lineageTag: d7141578-e500-45fa-83e4-61bb0a262577
+		summarizeBy: none
+		sourceColumn: state_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column division
+		dataType: string
+		lineageTag: e21db033-969e-4a62-af03-9278ae241a0d
+		summarizeBy: none
+		sourceColumn: division
+
+		annotation SummarizationSetBy = Automatic
+
+	column zip_code
+		dataType: int64
+		formatString: 0
+		lineageTag: 560bb260-ab7f-4afb-be73-79e0b7d3f891
+		summarizeBy: none
+		sourceColumn: zip_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column registration_date
+		dataType: dateTime
+		formatString: dd.MM.yyyy
+		lineageTag: 598e400d-0fce-4f41-9af4-718932b91706
+		summarizeBy: none
+		sourceColumn: registration_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column preferred_channel
+		dataType: string
+		lineageTag: e01e70e2-e6d4-4a27-926e-0816707142f4
+		summarizeBy: none
+		sourceColumn: preferred_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column home_location_sk
+		dataType: string
+		isHidden
+		lineageTag: 3bc59986-9f39-4f3b-a792-95f6fed9eb87
+		summarizeBy: none
+		sourceColumn: home_location_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("10.211.55.2:5435", "sales_marketing_dwh"),
+				    Data = Source{[Schema="core", Item="dim_customer"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,199 @@
+table fct_support_tickets
+	lineageTag: 4336858d-272c-4186-b22f-94285db86003
+
+	measure 'Support Tickets' = COUNTROWS ( fct_support_tickets )
+		formatString: #,0
+		displayFolder: Support Measures
+		lineageTag: 7ac46043-450e-4d34-951a-2902b23dad49
+
+	measure 'Resolution Rate' = DIVIDE ( CALCULATE ( [Support Tickets], fct_support_tickets[resolution_date_sk] <> "-2" ), [Support Tickets] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Support Measures
+		lineageTag: ebfea98e-ff02-488f-8594-7412fda55783
+
+	measure 'Avg. Resolution Time (hours)' = AVERAGE ( fct_support_tickets[resolution_hours] )
+		formatString: #,0.0
+		displayFolder: Support Measures
+		lineageTag: 47c1bf83-dad7-4143-ad48-f3fc101e33a7
+
+	measure 'Satisfaction Rate' = DIVIDE ( CALCULATE ( [Support Tickets], fct_support_tickets[satisfaction_score] >= 4 ), COUNT ( fct_support_tickets[satisfaction_score] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Support Measures
+		lineageTag: a4002346-2076-4704-b650-0e6ff2b5d8ef
+
+	measure 'Open Tickets' = CALCULATE ( [Support Tickets], fct_support_tickets[resolution_date_sk] = "-2" )
+		formatString: #,0
+		displayFolder: Support Measures
+		lineageTag: 1221fb4a-64ed-4d90-9e3d-e8cae4b9f974
+
+	measure 'Open Tickets vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Open Tickets]
+			VAR previous_value = CALCULATE ( [Open Tickets], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 00c37ba1-8d2e-4256-a3e9-997bff3dcb69
+
+	measure 'Support Tickets vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Support Tickets]
+			VAR previous_value = CALCULATE ( [Support Tickets], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: f97be5c0-03f1-42d6-85f3-ddcc2ab65ec8
+
+	measure 'Resolution Rate vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Resolution Rate]
+			VAR previous_value = CALCULATE ( [Resolution Rate], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: f11e7d90-86d3-4ab9-a051-1a675ed6d2bc
+
+	measure 'Avg. Resolution Time (hours) vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Avg. Resolution Time (hours)]
+			VAR previous_value = CALCULATE ( [Avg. Resolution Time (hours)], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 668b21c8-c84c-40ff-b1a1-754711586dc1
+
+	measure 'Satisfaction Rate vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Satisfaction Rate]
+			VAR previous_value = CALCULATE ( [Satisfaction Rate], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 39f1576e-7c46-444e-a247-038de8a14bb7
+
+	column ticket_id
+		dataType: string
+		lineageTag: d54cc278-a0f2-485f-bc9b-55222fe52689
+		summarizeBy: none
+		sourceColumn: ticket_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_date_sk
+		dataType: string
+		isHidden
+		lineageTag: 7010449e-adf4-41e3-99f6-3fdae51f6f70
+		summarizeBy: none
+		sourceColumn: submission_date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolution_date_sk
+		dataType: string
+		isHidden
+		lineageTag: 8e88ab7f-1125-4d4a-8d88-1be14b19bb96
+		summarizeBy: none
+		sourceColumn: resolution_date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_sk
+		dataType: string
+		isHidden
+		lineageTag: 789cdbb8-9369-4882-b92e-960a6510c11d
+		summarizeBy: none
+		sourceColumn: customer_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_location_sk
+		dataType: string
+		isHidden
+		lineageTag: e6b312fe-1baa-4c59-b79d-3b2d864ee3af
+		summarizeBy: none
+		sourceColumn: customer_location_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column ticket_profile_sk
+		dataType: string
+		isHidden
+		lineageTag: 3f1aef94-bc06-4a36-aefd-d0deb03bcae9
+		summarizeBy: none
+		sourceColumn: ticket_profile_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_date
+		dataType: dateTime
+		formatString: dd.MM.yyyy
+		lineageTag: c9616cb4-c55d-45d0-9abf-a1ba9dc03358
+		summarizeBy: none
+		sourceColumn: submission_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column notes
+		dataType: string
+		lineageTag: 06b9397b-be68-4526-a847-deac31a2ee9d
+		summarizeBy: none
+		sourceColumn: notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolution_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3ee23629-3a23-4a23-ac3f-57f94639af4e
+		summarizeBy: sum
+		sourceColumn: resolution_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column satisfaction_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 05cbd01c-d93b-4e97-8cfe-7a86fcfd7ff8
+		summarizeBy: none
+		sourceColumn: satisfaction_score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_support_tickets = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("10.211.55.2:5435", "sales_marketing_dwh"),
+				    Data = Source{[Schema="support", Item="fct_support_tickets"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

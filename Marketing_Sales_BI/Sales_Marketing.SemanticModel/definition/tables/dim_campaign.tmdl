@@ -1,0 +1,80 @@
+table dim_campaign
+	lineageTag: bbfe80a5-adb3-49f1-949c-ada9ee856ec7
+
+	column campaign_sk
+		dataType: string
+		isHidden
+		lineageTag: cf5da402-59cf-4c06-81cb-2552aeff078c
+		summarizeBy: none
+		sourceColumn: campaign_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_id
+		dataType: string
+		lineageTag: 62a166fa-defe-4d59-a5cf-4d557c913321
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_name
+		dataType: string
+		lineageTag: f3db20d4-aeb9-4074-82d3-3a3229a76aea
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_type
+		dataType: string
+		lineageTag: 1c7b696e-7731-48ce-bcb6-75c96a04d8b7
+		summarizeBy: none
+		sourceColumn: campaign_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column media_type
+		dataType: string
+		lineageTag: 61eb0bfe-e5dc-416e-a99c-098daa0faa96
+		summarizeBy: none
+		sourceColumn: media_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_segment
+		dataType: string
+		lineageTag: 68e599be-4468-4269-9026-27fa57058c50
+		summarizeBy: none
+		sourceColumn: target_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment_category
+		dataType: string
+		lineageTag: 5230e407-6acf-41ca-9d26-4e450b71e22f
+		summarizeBy: none
+		sourceColumn: segment_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 30ec810b-15ff-4248-a829-ee444dd8821f
+		summarizeBy: none
+		sourceColumn: duration_days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_campaign = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("10.211.55.2:5435", "sales_marketing_dwh"),
+				    Data = Source{[Schema="marketing", Item="dim_campaign"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

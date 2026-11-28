@@ -10,176 +10,176 @@
       "nodes": [
         {
           "location": {
-            "x": 339.85245939562446,
-            "y": -50
+            "x": 1687.5715471430694,
+            "y": 93.879100823281078
           },
-          "nodeIndex": "core dim_channel",
-          "nodeLineageTag": "e9c6ea43-5190-41c0-9621-4ad74a2018da",
-          "size": {
-            "height": 152,
-            "width": 234
-          },
-          "zIndex": 1
-        },
-        {
-          "location": {
-            "x": 0,
-            "y": 681.92237500366025
-          },
-          "nodeIndex": "core dim_customer",
-          "nodeLineageTag": "f512a2bd-1ab0-4257-bf1f-90c1e0a6f9e1",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 2
-        },
-        {
-          "location": {
-            "x": 50,
-            "y": 78.45741108208972
-          },
-          "nodeIndex": "core dim_date",
-          "nodeLineageTag": "7d47bef2-108b-4f72-b82f-6c7a730823fd",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 3
-        },
-        {
-          "location": {
-            "x": 1116.8780438657361,
-            "y": 221.24925345138109
-          },
-          "nodeIndex": "core dim_location",
-          "nodeLineageTag": "e71da984-9802-4d28-b6ef-ab57c77bc976",
-          "size": {
-            "height": 248,
-            "width": 234
-          },
-          "zIndex": 11
-        },
-        {
-          "location": {
-            "x": 485.05715358513879,
-            "y": 245.5064082554785
-          },
-          "nodeIndex": "core dim_product",
-          "nodeLineageTag": "07ac7a59-dc65-4988-8fcc-31905e7f4a5c",
-          "size": {
-            "height": 152,
-            "width": 234
-          },
-          "zIndex": 4
-        },
-        {
-          "location": {
-            "x": 1867.6836999144753,
-            "y": 66.02054069787016
-          },
-          "nodeIndex": "marketing dim_campaign",
-          "nodeLineageTag": "f1e1dc1c-6351-480e-9e5e-ed5e9fb32a43",
+          "nodeIndex": "dim_campaign",
+          "nodeLineageTag": "bbfe80a5-adb3-49f1-949c-ada9ee856ec7",
           "size": {
             "height": 272,
             "width": 234
           },
-          "zIndex": 5
+          "zIndex": 0
         },
         {
           "location": {
-            "x": 1471.1190842782196,
-            "y": 62.306855829940787
+            "x": 50,
+            "y": 404.69129665137484
           },
-          "nodeIndex": "marketing fct_campaign_performance",
-          "nodeLineageTag": "704cf23c-cc86-4fb4-8381-d6a209cf2dbd",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 13
-        },
-        {
-          "location": {
-            "x": 761.807695005186,
-            "y": 728.4352926253564
-          },
-          "nodeIndex": "marketing fct_interactions",
-          "nodeLineageTag": "74b36676-e17f-485b-9062-25f261f3a691",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 6
-        },
-        {
-          "location": {
-            "x": 780.50127809921264,
-            "y": 0
-          },
-          "nodeIndex": "sales dim_payment_method",
-          "nodeLineageTag": "f111dde3-6968-4abc-bb5d-e8037c61a90a",
+          "nodeIndex": "dim_channel",
+          "nodeLineageTag": "8100f62b-c557-4dbf-b8ed-8262e3301183",
           "size": {
             "height": 152,
             "width": 234
           },
-          "zIndex": 7
+          "zIndex": 0
         },
         {
           "location": {
-            "x": 360.47337836778786,
-            "y": 1094.3116033235849
+            "x": 526.84634371755828,
+            "y": 838.0705082490025
           },
-          "nodeIndex": "sales fct_reviews",
-          "nodeLineageTag": "c91fcfb7-f9a4-48e9-857b-a8187cab98c3",
+          "nodeIndex": "dim_customer",
+          "nodeLineageTag": "aa414207-ada7-4ffa-8eb6-7a4cacbd88d7",
           "size": {
             "height": 300,
             "width": 234
           },
-          "zIndex": 8
+          "zIndex": 0
         },
         {
           "location": {
-            "x": 777.44236984577071,
-            "y": 321.24552916968952
+            "x": 1100.7318920674584,
+            "y": 232.8894266256624
           },
-          "nodeIndex": "sales fct_sales",
-          "nodeLineageTag": "9eaf381d-5984-4659-9687-4a162709d288",
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "f0768563-711d-455e-8f1d-16b116ea3eee",
           "size": {
             "height": 300,
             "width": 234
           },
-          "zIndex": 10
+          "zIndex": 0
         },
         {
           "location": {
-            "x": 1309.9150603258443,
-            "y": 1024.6729085629788
+            "x": 812.58113767500163,
+            "y": 221.5959489124067
           },
-          "nodeIndex": "support dim_ticket_profile",
-          "nodeLineageTag": "1c4cfc81-58bb-4f9b-ad46-80ec5be5fcea",
+          "nodeIndex": "dim_location",
+          "nodeLineageTag": "386eb80f-6476-4fa8-be9d-a8639ba022cb",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 660.07174919920453,
+            "y": -50
+          },
+          "nodeIndex": "dim_payment_method",
+          "nodeLineageTag": "164c4e11-6b7c-4669-aa1f-7b8dda0e898d",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 85.6524094577453,
+            "y": 837.26251018303924
+          },
+          "nodeIndex": "dim_product",
+          "nodeLineageTag": "5fe96d3f-4437-44c7-8c52-7ee989c1e126",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1446.7862445342935,
+            "y": 939.689617787978
+          },
+          "nodeIndex": "dim_ticket_profile",
+          "nodeLineageTag": "383bdfd2-387e-475e-869d-564167f30e35",
           "size": {
             "height": 176,
             "width": 234
           },
-          "zIndex": 12
+          "zIndex": 0
         },
         {
           "location": {
-            "x": 938.52285563411237,
-            "y": 1045.1566227567453
+            "x": 1403.3329432976502,
+            "y": 232.76194783722133
           },
-          "nodeIndex": "support fct_support_tickets",
-          "nodeLineageTag": "8c521f26-ee87-4ec2-90fc-70c856660737",
+          "nodeIndex": "fct_campaign_performance",
+          "nodeLineageTag": "97a72b70-5a27-40fc-a573-12e44151dba3",
           "size": {
             "height": 300,
             "width": 234
           },
-          "zIndex": 9
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.06206287050327,
+            "y": 484.39798736260138
+          },
+          "nodeIndex": "fct_interactions",
+          "nodeLineageTag": "28bb2796-95ef-481d-9df5-a70c944605d5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 813.76607942316764,
+            "y": 522.98099143271975
+          },
+          "nodeIndex": "fct_reviews",
+          "nodeLineageTag": "3872ca5f-acfa-4ecd-9812-424a8c2e7ff3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 373.98141927410393,
+            "y": 130.78550670148138
+          },
+          "nodeIndex": "fct_sales",
+          "nodeLineageTag": "0a2ecded-0a6f-48d7-b17b-d436605b3e77",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1188.6523757897978,
+            "y": 586.59605930048053
+          },
+          "nodeIndex": "fct_support_tickets",
+          "nodeLineageTag": "4336858d-272c-4186-b22f-94285db86003",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "Alle Tabellen",
-      "zoomValue": 50.34689210282324,
+      "zoomValue": 100,
       "pinKeyFieldsToTop": false,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,

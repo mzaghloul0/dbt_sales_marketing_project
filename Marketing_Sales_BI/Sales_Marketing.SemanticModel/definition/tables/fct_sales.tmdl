@@ -1,0 +1,313 @@
+table fct_sales
+	lineageTag: 0a2ecded-0a6f-48d7-b17b-d436605b3e77
+
+	measure 'Net Revenue' = SUM ( fct_sales[net_revenue] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Sales Measures
+		lineageTag: c76f081c-ec5f-4328-a3df-79ca7c73f4ea
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Orders = COUNTROWS ( fct_sales )
+		formatString: #,0
+		displayFolder: Sales Measures
+		lineageTag: 02bfa791-4fa1-46be-b351-d28c939f0c35
+
+	measure 'Average Order Value' = DIVIDE ( [Net Revenue], COUNT ( fct_sales[net_revenue] ) )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Sales Measures
+		lineageTag: 4b89b120-f1b6-4627-a520-418ac82dd63f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Discount Rate' =
+			VAR gross = CALCULATE ( SUM ( fct_sales[gross_revenue] ), NOT ISBLANK ( fct_sales[net_revenue] ) )
+			RETURN DIVIDE ( gross - [Net Revenue], gross )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Sales Measures
+		lineageTag: ad2a5e63-a2dd-44ba-a20c-287c0c17bdcc
+
+	measure 'Active Customers' = DISTINCTCOUNT ( fct_sales[customer_sk] )
+		formatString: #,0
+		displayFolder: Customer Measures
+		lineageTag: 20f69213-b7b8-4033-9f70-56eb2b33b08d
+
+	measure 'Revenue per Customer' = DIVIDE ( [Net Revenue], [Active Customers] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Customer Measures
+		lineageTag: 211a34c8-ba42-4ceb-a6d5-d7260e0ba118
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Channel Revenue Share' = DIVIDE ( [Net Revenue], CALCULATE ( [Net Revenue], ALL ( dim_channel ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Sales Measures
+		lineageTag: 0198cb63-88a9-4832-be2d-608c3577bef4
+
+	measure 'Net Revenue PY' = CALCULATE ( [Net Revenue], dim_date[year] = SELECTEDVALUE ( dim_date[year] ) - 1 )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Sales Measures
+		lineageTag: 36a80770-328c-4ad5-a8e0-2cba7b8d151f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Store Revenue' =
+			CALCULATE (
+			    [Net Revenue],
+			    USERELATIONSHIP ( fct_sales[store_location_sk], dim_location[location_sk] ),
+			    fct_sales[store_location_sk] <> "-2"
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Sales Measures
+		lineageTag: 3951ba04-889a-4924-8e0e-9d1d5bec1f98
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Net Revenue vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Net Revenue]
+			VAR previous_value = CALCULATE ( [Net Revenue], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: affc809c-c63c-4f74-880a-f3a6402bb532
+
+	measure 'Orders vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Orders]
+			VAR previous_value = CALCULATE ( [Orders], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 6d7c9c45-1076-4877-9717-ef2facb0004c
+
+	measure 'Average Order Value vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Average Order Value]
+			VAR previous_value = CALCULATE ( [Average Order Value], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 1dba5dc1-b3de-4ebe-9fab-0adca81dba0a
+
+	measure 'Discount Rate vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Discount Rate]
+			VAR previous_value = CALCULATE ( [Discount Rate], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 5c2eefbe-42f5-4a76-a17b-d3e01f930d1c
+
+	measure 'Active Customers vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Active Customers]
+			VAR previous_value = CALCULATE ( [Active Customers], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 6e5460b4-1748-4d54-9c42-e66479550856
+
+	measure 'Repeat Customer Rate' =
+			VAR repeat_customers = COUNTROWS ( FILTER ( VALUES ( fct_sales[customer_sk] ), CALCULATE ( COUNTROWS ( fct_sales ) ) > 1 ) )
+			RETURN DIVIDE ( repeat_customers, [Active Customers] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Customer Measures
+		lineageTag: 1be61c98-f09c-4ae6-a1b1-51d76db3aa46
+
+	measure 'Revenue per Customer vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Revenue per Customer]
+			VAR previous_value = CALCULATE ( [Revenue per Customer], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 6dc984dd-8f04-40cb-bc39-927a31d130e5
+
+	measure 'Repeat Customer Rate vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Repeat Customer Rate]
+			VAR previous_value = CALCULATE ( [Repeat Customer Rate], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: a08cf1ba-c4ff-4e67-a141-a66f9708d216
+
+	column transaction_id
+		dataType: string
+		lineageTag: 77d8b4ae-87aa-45bf-818e-5387ee51efff
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_sk
+		dataType: string
+		isHidden
+		lineageTag: e3f29e46-4b72-4dfc-bae6-b07006f430b4
+		summarizeBy: none
+		sourceColumn: date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_sk
+		dataType: string
+		isHidden
+		lineageTag: 7edd1c9d-0ecb-42e7-9961-1c935a3def9a
+		summarizeBy: none
+		sourceColumn: customer_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_location_sk
+		dataType: string
+		isHidden
+		lineageTag: 6471c9fd-4f51-4615-9735-4f7e4184335b
+		summarizeBy: none
+		sourceColumn: customer_location_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_sk
+		dataType: string
+		isHidden
+		lineageTag: 1b180262-f644-4e4d-8fc1-639120003d7f
+		summarizeBy: none
+		sourceColumn: product_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_sk
+		dataType: string
+		isHidden
+		lineageTag: 2aa04af0-3e46-4049-b686-d421d4f276e3
+		summarizeBy: none
+		sourceColumn: channel_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method_sk
+		dataType: string
+		isHidden
+		lineageTag: 48a06824-049f-415a-8cee-76514d1b7861
+		summarizeBy: none
+		sourceColumn: payment_method_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_location_sk
+		dataType: string
+		isHidden
+		lineageTag: e0902290-199a-4920-82bc-67e978f741a3
+		summarizeBy: none
+		sourceColumn: store_location_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_date
+		dataType: dateTime
+		formatString: dd.MM.yyyy
+		lineageTag: 345c03ce-59fe-47fb-8acf-47be66781d3e
+		summarizeBy: none
+		sourceColumn: transaction_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: c05b7aeb-4fab-4cce-abc8-7b4a98db8e06
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2ee15cbd-6593-43f6-8b18-1c609260f57d
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 68955606-8238-4ad2-a2a6-d4d63362fbfc
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1ab62619-5570-4e52-a76c-698da419e95e
+		summarizeBy: sum
+		sourceColumn: gross_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b44baeac-9d49-4aa3-bca4-9bd7dd73099a
+		summarizeBy: sum
+		sourceColumn: net_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_level = IF ( NOT ISBLANK ( fct_sales[discount_pct] ), FORMAT ( fct_sales[discount_pct], "0" ) & "%" )
+		lineageTag: f5d73bb2-7c12-4b7e-b904-0459618d4de7
+		summarizeBy: none
+		sortByColumn: discount_pct
+
+	partition fct_sales = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("10.211.55.2:5435", "sales_marketing_dwh"),
+				    Data = Source{[Schema="sales", Item="fct_sales"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

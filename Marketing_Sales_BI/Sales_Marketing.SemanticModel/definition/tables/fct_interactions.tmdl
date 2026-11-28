@@ -1,0 +1,211 @@
+table fct_interactions
+	lineageTag: 28bb2796-95ef-481d-9df5-a70c944605d5
+
+	measure Interactions = COUNTROWS ( fct_interactions )
+		formatString: #,0
+		displayFolder: Interactions Measures
+		lineageTag: e4daabe0-356a-4da6-b54e-a9a589f43b9d
+
+	measure 'Product Views' = CALCULATE ( [Interactions], fct_interactions[interaction_type] = "Product View" )
+		formatString: #,0
+		displayFolder: Interactions Measures
+		lineageTag: 360e7196-f283-4d62-9682-c3926b94d2c4
+
+	measure 'Avg. Duration (seconds)' = AVERAGE ( fct_interactions[duration] )
+		formatString: #,0.0
+		displayFolder: Interactions Measures
+		lineageTag: 2e3a0b6d-6930-4783-8e1f-f1e52ddbf298
+
+	measure 'Online Channel Share' = DIVIDE ( CALCULATE ( [Interactions], dim_channel[channel_name] IN { "Mobile App", "Web" } ), [Interactions] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Interactions Measures
+		lineageTag: 5a342f9e-b7c3-42c5-96fe-5af44ea3203f
+
+	measure 'Interaction Share' = DIVIDE ( [Interactions], CALCULATE ( [Interactions], ALL ( dim_channel ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Interactions Measures
+		lineageTag: a80f3726-9008-4cd8-9797-ec9d05bd7c1d
+
+	measure 'Interactions vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Interactions]
+			VAR previous_value = CALCULATE ( [Interactions], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 94f9aef0-9a40-4a5d-8f13-d966228e15eb
+
+	measure 'Product Views vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Product Views]
+			VAR previous_value = CALCULATE ( [Product Views], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: bca56e2a-fea1-4f15-ad9e-522f177110ca
+
+	measure 'Avg. Duration (seconds) vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Avg. Duration (seconds)]
+			VAR previous_value = CALCULATE ( [Avg. Duration (seconds)], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 2585ee5b-5fb4-4d69-a510-bd7b33f181eb
+
+	measure 'Online Channel Share vs PY' =
+			VAR selected_year = SELECTEDVALUE ( dim_date[year] )
+			VAR current_value = [Online Channel Share]
+			VAR previous_value = CALCULATE ( [Online Channel Share], dim_date[year] = selected_year - 1 )
+			VAR change = DIVIDE ( current_value - previous_value, previous_value )
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( selected_year ), "All years",
+			        ISBLANK ( previous_value ), "No PY",
+			        IF ( change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( change ), "0.0%" ) & " vs PY"
+			    )
+		displayFolder: vs PY Measures
+		lineageTag: 8d9cc67e-390b-4904-8aef-f5ad9e9b8abc
+
+	column interaction_id
+		dataType: string
+		lineageTag: f9f5f430-eb13-43e1-90af-45dfc17a7987
+		summarizeBy: none
+		sourceColumn: interaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_sk
+		dataType: string
+		isHidden
+		lineageTag: 8c249836-e862-4489-b88e-d15a91de9e3f
+		summarizeBy: none
+		sourceColumn: date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_sk
+		dataType: string
+		isHidden
+		lineageTag: d373b819-ad0a-4839-9d97-981006f01a23
+		summarizeBy: none
+		sourceColumn: customer_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_location_sk
+		dataType: string
+		isHidden
+		lineageTag: 3872d629-f9cd-4593-a0e1-03c4a990cae4
+		summarizeBy: none
+		sourceColumn: customer_location_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_sk
+		dataType: string
+		isHidden
+		lineageTag: b9b419f9-d931-41df-afb8-0f08a8eec90f
+		summarizeBy: none
+		sourceColumn: channel_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_sk
+		dataType: string
+		isHidden
+		lineageTag: dc0922d4-2843-4323-98a4-ebb3268d006e
+		summarizeBy: none
+		sourceColumn: product_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_id
+		dataType: string
+		lineageTag: 57652aa3-0c31-4fcb-b09d-d60fb0a39bc5
+		summarizeBy: none
+		sourceColumn: session_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column interaction_type
+		dataType: string
+		lineageTag: bb4b721d-bde4-486c-9490-71c30d1ae0ab
+		summarizeBy: none
+		sourceColumn: interaction_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column interaction_target
+		dataType: string
+		lineageTag: c848c463-d190-4e77-a535-eabe01dd4249
+		summarizeBy: none
+		sourceColumn: interaction_target
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_type
+		dataType: string
+		lineageTag: b8213bf1-3196-4314-bb52-4e89ed63af68
+		summarizeBy: none
+		sourceColumn: target_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column interaction_date
+		dataType: dateTime
+		formatString: dd.MM.yyyy
+		lineageTag: aee0987f-8f09-4170-b1a5-7c7d110657e6
+		summarizeBy: none
+		sourceColumn: interaction_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column interaction_time
+		dataType: dateTime
+		formatString: HH:mm:ss
+		lineageTag: 21e9820c-f733-4981-9601-6555e9f3bcb0
+		summarizeBy: none
+		sourceColumn: interaction_time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column duration
+		dataType: int64
+		formatString: 0
+		lineageTag: 89c18841-4e3e-4d5b-8397-4ce96d0eddc2
+		summarizeBy: sum
+		sourceColumn: duration
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_interactions = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("10.211.55.2:5435", "sales_marketing_dwh"),
+				    Data = Source{[Schema="marketing", Item="fct_interactions"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+
