@@ -1,0 +1,12 @@
+dbt_sales_marketing_project:
+  target: docker
+  outputs:
+    docker:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'postgres') }}"
+      port: "{{ env_var('DBT_PORT', '5432') | int }}"
+      user: "{{ env_var('DBT_USER', 'dbt_user') }}"
+      password: "{{ env_var('DBT_PASSWORD', 'change_me') }}"
+      dbname: "{{ env_var('DBT_DATABASE', 'sales_marketing_dwh') }}"
+      schema: public
+      threads: 4

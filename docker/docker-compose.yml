@@ -1,0 +1,35 @@
+name: dbt_sales_marketing_project
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dbt_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-sales_marketing_dwh}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  dbt:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      DBT_HOST: postgres
+      DBT_PORT: "5432"
+      DBT_USER: ${POSTGRES_USER:-dbt_user}
+      DBT_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      DBT_DATABASE: ${POSTGRES_DB:-sales_marketing_dwh}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

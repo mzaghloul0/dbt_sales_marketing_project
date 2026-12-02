@@ -1,4 +1,3 @@
-
 # Python Virtual Environments
 env/
 venv/
@@ -20,6 +19,7 @@ dbt_packages/
 logs/
 *.log
 profiles.yml
+!docker/profiles.yml
 package-lock.yml
 
 # Operating System

@@ -1,0 +1,10 @@
+env/
+**/.env
+target/
+dbt_packages/
+logs/
+.git/
+.idea/
+Marketing_Sales_BI/
+__pycache__/
+.DS_Store
